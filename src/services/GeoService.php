@@ -690,7 +690,41 @@ class GeoService extends Component
 		else if (!is_array($location) || !isset($location['lat'], $location['lng']))
 			$location = null;
 
+		// Only ever return validated floats: these values are used to build
+		// SQL in MapService::_searchLocation(), and arrays can come straight
+		// from request input (e.g. ?location[lat]=...).
+		if ($location) {
+			$lat = self::_toCoordinate($location['lat'] ?? null, 90);
+			$lng = self::_toCoordinate($location['lng'] ?? null, 180);
+
+			$location = $lat === null || $lng === null
+				? null
+				: ['lat' => $lat, 'lng' => $lng];
+		}
+
 		return $location;
+	}
+
+	/**
+	 * Returns the given value as a finite float within ±$limit, or null if
+	 * it isn't a valid coordinate.
+	 *
+	 * @param mixed $value
+	 * @param int   $limit
+	 *
+	 * @return float|null
+	 */
+	private static function _toCoordinate ($value, $limit)
+	{
+		if (!is_int($value) && !is_float($value) && !(is_string($value) && is_numeric($value)))
+			return null;
+
+		$value = (float) $value;
+
+		if (!is_finite($value) || abs($value) > $limit)
+			return null;
+
+		return $value;
 	}
 
 	// Private Methods

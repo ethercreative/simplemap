@@ -1,3 +1,7 @@
+## 4.0.9 - 2026-12-17 [CRITICAL]
+### Security
+- Fixed an SQL injection in location searches when lat/lng were passed from user input
+
 ## 4.0.8 - 2024-06-27 [CRITICAL]
 ### Security
 - Removed Polyfill.io (https://sansec.io/research/polyfill-supply-chain-attack)

@@ -323,14 +323,14 @@ class MapService extends Component
 			$radius = 0;
 		}
 
-		$lat = $location['lat'];
-		$lng = $location['lng'];
+		// Always cast: these values are interpolated into the SQL below
+		$lat = (float) $location['lat'];
+		$lng = (float) $location['lng'];
 
 		// Normalize radius
-		if (!is_numeric($radius))
-			$radius = (float) $radius;
+		$radius = is_numeric($radius) ? (float) $radius : 50.0;
 
-		if (!is_numeric($radius))
+		if (!is_finite($radius) || $radius < 0)
 			$radius = 50.0;
 
 		// Normalize unit

@@ -1,3 +1,7 @@
+## 5.0.5 - 2026-12-17 [CRITICAL]
+### Security
+- Fixed an SQL injection in location searches when lat/lng were passed from user input
+
 ## 5.0.4 - 2024-11-11
 ### Added
 - Add support for WordPress ACF -> Craft import (via @brandonkelly)

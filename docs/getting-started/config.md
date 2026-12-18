@@ -33,6 +33,13 @@ Existing keys that only have the legacy **Places API** enabled will continue to
 work: Maps tries Places API (New) first and falls back to the legacy API if the
 key doesn't have access to it.
 
+The Geo Token is used both in the browser (for the address search) and on the
+server (for location queries and filling in missing map data). Server-side
+requests don't send a referrer, so the Geo Token **can't** have an HTTP referrer
+(website) application restriction, or geocoding will fail. Use API restrictions
+to limit the key to the APIs above instead. Any errors returned by Google are
+logged.
+
 ##### [Mapbox](https://docs.mapbox.com/help/how-mapbox-works/access-tokens/)
 You can use the same key for both map tiles and geo service, no configuration
 needed!

@@ -5,6 +5,7 @@
 - Fixed location search ordering by `distance` failing with "Unknown column 'distance'" when the query contained another element query, such as a `relatedTo` element query (Fixes #392)
 - Geocoding no longer throws an error when the geo service rejects or fails a request (e.g. a blank address with Nominatim); the failure is logged instead (Fixes #413)
 - Nominatim requests now send a Referer and User-Agent identifying the site, as its usage policy requires (via @bplubell)
+- Errors returned by the Google Maps Geocoding API are now logged, and the settings explain that the Geo Token can't have an HTTP referrer restriction (Fixes #420, via @markdrzy)
 
 ## 5.0.5 - 2026-12-17 [CRITICAL]
 ### Security

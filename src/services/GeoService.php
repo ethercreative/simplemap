@@ -780,6 +780,8 @@ class GeoService extends Component
 		$data = (string) static::_client()->get($url)->getBody();
 		$data = Json::decodeIfJson($data);
 
+		static::_logGoogleError($data);
+
 		if (!is_array($data) || empty($data['results']))
 			return null;
 
@@ -882,6 +884,8 @@ class GeoService extends Component
 		$data = (string) static::_client()->get($url)->getBody();
 		$data = Json::decodeIfJson($data);
 
+		static::_logGoogleError($data);
+
 		if (!is_array($data) || empty($data['results']))
 			return null;
 
@@ -978,6 +982,24 @@ class GeoService extends Component
 
 			return null;
 		}
+	}
+
+	/**
+	 * Google returns errors (e.g. a denied or restricted key) as a 200 with an
+	 * error status, so log them rather than failing silently.
+	 *
+	 * @param mixed $data
+	 */
+	private static function _logGoogleError (mixed $data): void
+	{
+		if (!is_array($data) || !array_key_exists('error_message', $data))
+			return;
+
+		Craft::error(
+			'Google Maps Geocoding API error (' . ($data['status'] ?? 'unknown')
+			. '): ' . $data['error_message'],
+			'simplemap'
+		);
 	}
 
 	private static function _referer (): string

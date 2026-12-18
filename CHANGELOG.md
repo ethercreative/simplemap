@@ -8,6 +8,7 @@
 - Errors returned by the Google Maps Geocoding API are now logged, and the settings explain that the Geo Token can't have an HTTP referrer restriction (Fixes #420, via @markdrzy)
 - Fixed a `property_exists()` type error when a map's parts were set as an array (Fixes #402, via @ishetnogferre)
 - Fixed map embeds inside a `{% cache %}` tag erroring in production (Fixes #407)
+- The what3words field and grid are now hidden when what3words is disabled or Maps isn't on Pro (Fixes #410)
 
 ## 5.0.5 - 2026-12-17 [CRITICAL]
 ### Security

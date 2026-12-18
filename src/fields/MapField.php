@@ -559,9 +559,11 @@ class MapField extends Field implements PreviewableFieldInterface
 					$settings->geoService
 				),
 
+				// Only show what3words when it's enabled (and on Pro), even if
+				// the field was set to show it before it was turned off
 				'w3wEnabled'   => $settings->isW3WEnabled(),
-				'showW3WGrid'  => (bool) $this->showW3WGrid,
-				'showW3WField' => (bool) $this->showW3WField,
+				'showW3WGrid'  => $settings->isW3WEnabled() && $this->showW3WGrid,
+				'showW3WField' => $settings->isW3WEnabled() && $this->showW3WField,
 
 				'locale' => Craft::$app->locale->getLanguageID(),
 			],

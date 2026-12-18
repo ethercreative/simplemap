@@ -613,12 +613,13 @@ JS;
 			);
 		}
 
-		$view->registerScript(
-			'',
-			View::POS_END,
+		// Register as a JS file (not an empty inline script with a src), so
+		// Craft can replay it when the embed is inside a {% cache %} tag.
+		$view->registerJsFile(
+			$url,
 			array_merge(
-				['src' => $url],
-				$options
+				$options,
+				['position' => View::POS_END]
 			),
 			md5($url)
 		);

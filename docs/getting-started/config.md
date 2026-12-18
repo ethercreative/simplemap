@@ -25,9 +25,13 @@ Carto basemaps (Voyager, Positron, Dark Matter) require an API key. Without one,
 tiles will show an "API key required" watermark. Add your key as the Map Token.
 
 ##### [Google](https://cloud.google.com/maps-platform/#get-started)
-You will need to enable the **Maps JavaScript API** and **Places API** for if
-using Google for the map tiles, and the **Places API** and **Geocoding API** if
-you are using it for the Geo service.
+You will need to enable the **Maps JavaScript API** if using Google for the map
+tiles, and the **Maps JavaScript API**, **Places API (New)** and **Geocoding
+API** if you are using it for the Geo service.
+
+Existing keys that only have the legacy **Places API** enabled will continue to
+work: Maps tries Places API (New) first and falls back to the legacy API if the
+key doesn't have access to it.
 
 ##### [Mapbox](https://docs.mapbox.com/help/how-mapbox-works/access-tokens/)
 You can use the same key for both map tiles and geo service, no configuration

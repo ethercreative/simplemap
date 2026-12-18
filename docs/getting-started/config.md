@@ -194,6 +194,14 @@ _Default: `false`_
 Will disable the automatic population of missing field data. This can be useful 
 in preventing API spam when importing lots of map data.
 
+#### `nominatimBaseUrl`
+_Default: `'https://nominatim.openstreetmap.org'`_
+
+The base URL for the Nominatim geo service, used for both the address search in
+the control panel and server-side geocoding. Override it to use a self-hosted
+Nominatim instance or a proxy (e.g. for rate limiting). Supports environment
+variables.
+
 #### `geoLocationService`
 _Default: `GeoLocationService::None`_
 

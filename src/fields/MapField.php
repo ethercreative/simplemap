@@ -554,6 +554,7 @@ class MapField extends Field implements PreviewableFieldInterface
 				),
 
 				'geoService' => $settings->geoService,
+				'nominatimBaseUrl' => $settings->getNominatimBaseUrl(),
 				'geoToken'   => GeoService::getToken(
 					$settings->getGeoToken(),
 					$settings->geoService

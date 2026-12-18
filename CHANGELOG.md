@@ -1,4 +1,7 @@
 ## Unreleased
+### Added
+- Added the `nominatimBaseUrl` setting, to use a self-hosted Nominatim instance or a proxy (via @bplubell)
+
 ### Fixed
 - Carto basemaps now send the Map Token as an API key, as Carto now requires one (Fixes #425)
 - Google address search now supports Places API (New), falling back to the legacy Places API for existing keys (Fixes #411)

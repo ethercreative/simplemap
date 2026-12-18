@@ -823,7 +823,7 @@ class GeoService extends Component
 
 	private static function _latLngFromAddress_Nominatim ($address, $country): ?array
 	{
-		$url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1';
+		$url = static::_nominatimBaseUrl() . '/search?format=jsonv2&limit=1';
 		$url .= '&accept-language=' . Craft::$app->locale->getLanguageID();
 		$url .= '&q=' . rawurlencode($address);
 		if ($country !== null)
@@ -921,7 +921,7 @@ class GeoService extends Component
 
 	private static function _addressFromLatLng_Nominatim ($lat, $lng): ?array
 	{
-		$url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&limit=1&addressdetails=1';
+		$url = static::_nominatimBaseUrl() . '/reverse?format=jsonv2&limit=1&addressdetails=1';
 		$url .= '&accept-language=' . Craft::$app->locale->getLanguageID();
 		$url .= '&lat=' . rawurlencode($lat) . '&lon=' . rawurldecode($lng);
 
@@ -1000,6 +1000,14 @@ class GeoService extends Component
 			. '): ' . $data['error_message'],
 			'simplemap'
 		);
+	}
+
+	private static function _nominatimBaseUrl (): string
+	{
+		/** @var Settings $settings */
+		$settings = SimpleMap::getInstance()->getSettings();
+
+		return $settings->getNominatimBaseUrl();
 	}
 
 	private static function _referer (): string

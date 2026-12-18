@@ -19,8 +19,9 @@ export default class Geo {
 	// Constructor
 	// =========================================================================
 
-	constructor ({ country, geoService: service, geoToken: token, locale }) {
+	constructor ({ country, geoService: service, geoToken: token, locale, nominatimBaseUrl }) {
 		this.country = country ? country.toLowerCase() : null;
+		this.nominatimBaseUrl = (nominatimBaseUrl || 'https://nominatim.openstreetmap.org').replace(/\/+$/, '');
 		this.service = service;
 		this.token = token;
 		this.locale = locale;
@@ -146,7 +147,7 @@ export default class Geo {
 		}).toString();
 
 		const data = await fetch(
-			'https://nominatim.openstreetmap.org/search?' + params
+			this.nominatimBaseUrl + '/search?' + params
 		).then(res => res.json());
 
 		return data.map(result => ({
@@ -345,7 +346,7 @@ export default class Geo {
 		}).toString();
 
 		const result = await fetch(
-			'https://nominatim.openstreetmap.org/reverse?' + params
+			this.nominatimBaseUrl + '/reverse?' + params
 		).then(res => res.json());
 
 

@@ -123,6 +123,7 @@
 					mapToken: '',
 					geoService: 'nominatim',
 					geoToken: '',
+					nominatimBaseUrl: '',
 					w3wEnabled: false,
 					showW3WGrid: false,
 					showW3WField: false,

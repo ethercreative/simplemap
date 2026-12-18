@@ -58,6 +58,12 @@ class Settings extends Model
 	 */
 	public bool $disablePopulateMissingFieldData = false;
 
+	/**
+	 * @var string The base URL for the Nominatim service. Override to use a
+	 *   self-hosted instance or a proxy. Supports environment variables.
+	 */
+	public string $nominatimBaseUrl = 'https://nominatim.openstreetmap.org';
+
 	// Properties: w3w
 	// -------------------------------------------------------------------------
 
@@ -131,6 +137,15 @@ class Settings extends Model
 	public function getGeoToken (): bool|array|string|null
 	{
 		return $this->_parseEnv($this->geoToken);
+	}
+
+	public function getNominatimBaseUrl (): string
+	{
+		$url = $this->_parseEnv($this->nominatimBaseUrl);
+
+		return is_string($url) && trim($url) !== ''
+			? rtrim(trim($url), '/')
+			: 'https://nominatim.openstreetmap.org';
 	}
 
 	public function getW3WToken (): bool|array|string|null

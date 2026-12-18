@@ -2,6 +2,7 @@
 ### Fixed
 - Carto basemaps now send the Map Token as an API key, as Carto now requires one (Fixes #425)
 - Google address search now supports Places API (New), falling back to the legacy Places API for existing keys (Fixes #411)
+- Fixed location search ordering by `distance` failing with "Unknown column 'distance'" when the query contained another element query, such as a `relatedTo` element query (Fixes #392)
 
 ## 5.0.5 - 2026-12-17 [CRITICAL]
 ### Security

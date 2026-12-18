@@ -1,3 +1,7 @@
+## Unreleased
+### Fixed
+- Carto basemaps now send the Map Token as an API key, as Carto now requires one (Fixes #425)
+
 ## 5.0.5 - 2026-12-17 [CRITICAL]
 ### Security
 - Fixed an SQL injection in location searches when lat/lng were passed from user input

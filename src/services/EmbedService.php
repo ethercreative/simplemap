@@ -506,7 +506,7 @@ JS;
 			case MapTiles::CartoPositron:
 			case MapTiles::CartoDarkMatter:
 				$style = explode('.', $settings->mapTiles)[1];
-				$tiles = 'https://{s}.basemaps.cartocdn.com/' . $style . '/{z}/{x}/{y}##SCALE##';
+				$tiles = 'https://{s}.basemaps.cartocdn.com/' . $style . '/{z}/{x}/{y}##SCALE##' . MapTiles::cartoKeyQuery($settings->getMapToken());
 				$attr  = '&copy; <a href="http://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>, &copy; <a href="https://carto.com/attribution" target="_blank" rel="noreferrer">CARTO</a>';
 		}
 

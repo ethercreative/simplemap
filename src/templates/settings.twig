@@ -225,6 +225,13 @@
 		</div>
 		<div class="maps-card maps-help">
 			<h2>{{ 'Getting API Keys'|t('simplemap') }}</h2>
+			<a href="https://carto.com/basemaps/apikey/" target="_blank" rel="nofollow" :class="{active:~mapTiles.indexOf('carto')}">
+				<i class="maps-help-icon"></i>
+				<span>
+					<em>{{ 'Carto'|t('simplemap') }}</em>
+					{{ 'Carto basemaps (Voyager, Positron, Dark Matter) require a free API key. Without one, tiles will show a watermark.'|t('simplemap') }}
+				</span>
+			</a>
 			<a href="https://cloud.google.com/maps-platform/#get-started" target="_blank" rel="nofollow" :class="{active:~mapTiles.indexOf('google')||~geoService.indexOf('google')}">
 				{{ svg('@simplemap/web/assets/svgs/google.svg') }}
 				<span>
@@ -524,8 +531,7 @@ new Vue({
 		requiresMapToken () {
 			return !(
 				this.mapTiles.indexOf('wikimedia') > -1 ||
-				this.mapTiles.indexOf('openstreetmap') > -1 ||
-				this.mapTiles.indexOf('carto') > -1
+				this.mapTiles.indexOf('openstreetmap') > -1
 			);
 		},
 		mapTilesSimple () {
@@ -917,5 +923,11 @@ hr {
 }
 .maps-help span {
 	flex-shrink: 9999;
+}
+.maps-help-icon {
+	flex-shrink: 0;
+	width: 30px;
+	height: 30px;
+	margin-right: 20px;
 }
 {% endcss %}

@@ -20,8 +20,9 @@ No token required
 ##### Wikimedia
 No token required
 
-##### Carto
-No token required
+##### [Carto](https://carto.com/basemaps/apikey/)
+Carto basemaps (Voyager, Positron, Dark Matter) require an API key. Without one,
+tiles will show an "API key required" watermark. Add your key as the Map Token.
 
 ##### [Google](https://cloud.google.com/maps-platform/#get-started)
 You will need to enable the **Maps JavaScript API** and **Places API** for if

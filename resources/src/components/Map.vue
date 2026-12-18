@@ -200,7 +200,7 @@
 					case MapTiles.CartoPositron:
 					case MapTiles.CartoDarkMatter:
 						return {
-							url: `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}${scale}`,
+							url: `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}${scale}${typeof this.token === 'string' && this.token.trim() ? `?key=${encodeURIComponent(this.token.trim())}` : ''}`,
 							attr: '&copy; <a href="http://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>, &copy; <a href="https://carto.com/attribution" target="_blank" rel="noreferrer">CARTO</a>',
 						};
 					case MapTiles.MapboxOutdoors:

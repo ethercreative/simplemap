@@ -127,7 +127,7 @@ abstract class MapTiles
 	 * @return array
 	 * @throws Exception
 	 */
-	public static function getTiles (string $type, int $scale = 1): array
+	public static function getTiles (string $type, int $scale = 1, mixed $token = null): array
 	{
 		$scale = $scale == 1 ? '.png' : '@2x.png';
 		$style = str_contains($type, '.') ? explode('.', $type, 2)[1] : '';
@@ -148,7 +148,7 @@ abstract class MapTiles
 			case self::CartoPositron:
 			case self::CartoDarkMatter:
 				return [
-					'url' => 'https://a.basemaps.cartocdn.com/' . $style . '/{z}/{x}/{y}' . $scale,
+					'url' => 'https://a.basemaps.cartocdn.com/' . $style . '/{z}/{x}/{y}' . $scale . self::cartoKeyQuery($token),
 					'size' => 256,
 				];
 		}
@@ -158,6 +158,21 @@ abstract class MapTiles
 
 	// Helpers
 	// =========================================================================
+
+	/**
+	 * Carto basemaps require an API key, passed as a `key` query param on
+	 * every tile URL. Returns an empty string when no key is set so existing
+	 * sites keep loading (watermarked) tiles.
+	 *
+	 * @see https://carto.com/basemaps/apikey/
+	 */
+	public static function cartoKeyQuery (mixed $token): string
+	{
+		if (!is_string($token) || trim($token) === '')
+			return '';
+
+		return '?key=' . rawurlencode(trim($token));
+	}
 
 	public static function pro ($label, $isLite): array
 	{

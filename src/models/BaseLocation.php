@@ -52,20 +52,33 @@ abstract class BaseLocation extends Model
 		if ($this->address === null)
 			$this->address = '';
 
-		if ($this->parts === null)
-		{
-			$this->parts = new Parts();
-		}
-		else if (!($this->parts instanceof Parts))
-		{
-			if ($this->parts && !is_array($this->parts))
-				$this->parts = Json::decodeIfJson($this->parts, true);
+		$this->parts = static::normalizeParts($this->parts);
+	}
 
-			if (Parts::isLegacy($this->parts))
-				$this->parts = new PartsLegacy($this->parts);
-			else
-				$this->parts = new Parts($this->parts);
-		}
+	/**
+	 * Normalizes the given parts (array, JSON string or null) to a parts model
+	 *
+	 * @param mixed $parts
+	 *
+	 * @return Parts|PartsLegacy
+	 */
+	public static function normalizeParts (mixed $parts): Parts|PartsLegacy
+	{
+		if ($parts instanceof Parts)
+			return $parts;
+
+		if ($parts === null || $parts === '' || $parts === [])
+			return new Parts();
+
+		if (!is_array($parts))
+			$parts = Json::decodeIfJson($parts, true);
+
+		if (!is_array($parts))
+			return new Parts();
+
+		return Parts::isLegacy($parts)
+			? new PartsLegacy($parts)
+			: new Parts($parts);
 	}
 
 	// Methods

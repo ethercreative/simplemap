@@ -19,6 +19,7 @@ use ether\simplemap\models\PartsLegacy;
 use ether\simplemap\models\Settings;
 use ether\simplemap\SimpleMap;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\GuzzleException;
 use Mapkit\JWT;
 use Exception;
 
@@ -580,11 +581,16 @@ class GeoService extends Component
 	 */
 	public static function latLngFromAddress (string $address, string $country = null): ?array
 	{
+		$address = trim($address);
+
+		if ($address === '')
+			return null;
+
 		/** @var Settings $settings */
 		$settings = SimpleMap::getInstance()->getSettings();
 		$token = static::getToken($settings->getGeoToken(), $settings->geoService);
 
-		return match ($settings->geoService)
+		return static::_request(fn () => match ($settings->geoService)
 		{
 			GeoEnum::Here => static::_latLngFromAddress_Here(
 				$token,
@@ -604,7 +610,7 @@ class GeoService extends Component
 			default => throw new Exception(
 				'Unknown geo-coding service: ' . $settings->geoService
 			),
-		};
+		}, 'Geocoding "' . $address . '"');
 	}
 
 	/**
@@ -623,7 +629,7 @@ class GeoService extends Component
 		$token    =
 			static::getToken($settings->getGeoToken(), $settings->geoService);
 
-		return match ($settings->geoService)
+		return static::_request(fn () => match ($settings->geoService)
 		{
 			GeoEnum::Here => static::_addressFromLatLng_Here(
 				$token,
@@ -643,7 +649,7 @@ class GeoService extends Component
 			default => throw new Exception(
 				'Unknown geo-coding service: ' . $settings->geoService
 			),
-		};
+		}, 'Reverse geocoding ' . $lat . ',' . $lng);
 	}
 
 	/**
@@ -797,15 +803,11 @@ class GeoService extends Component
 				$url = str_replace('.json', rawurlencode(', ' . $country) . '.json', $url);
 		}
 
-		$referer = Craft::$app->getRequest()->getIsConsoleRequest()
-			? Craft::getAlias('@web')
-			: Craft::$app->urlManager->getHostInfo();
-
 		$data = (string) static::_client()->get($url, [
-            'headers' => [
-                'referer' => $referer,
-            ]
-        ])->getBody();
+			'headers' => [
+				'referer' => static::_referer(),
+			]
+		])->getBody();
 		$data = Json::decodeIfJson($data);
 
 		if (!is_array($data) || empty($data['features']))
@@ -830,7 +832,9 @@ class GeoService extends Component
 				$url .= '&country=' . rawurlencode($country);
 		}
 
-		$data = (string) static::_client()->get($url)->getBody();
+		$data = (string) static::_client()->get($url, [
+			'headers' => static::_nominatimHeaders(),
+		])->getBody();
 		$data = Json::decodeIfJson($data);
 
 		if (!is_array($data) || empty($data))
@@ -917,7 +921,9 @@ class GeoService extends Component
 		$url .= '&accept-language=' . Craft::$app->locale->getLanguageID();
 		$url .= '&lat=' . rawurlencode($lat) . '&lon=' . rawurldecode($lng);
 
-		$data = (string) static::_client()->get($url)->getBody();
+		$data = (string) static::_client()->get($url, [
+			'headers' => static::_nominatimHeaders(),
+		])->getBody();
 		$data = Json::decodeIfJson($data);
 
 		if (!is_array($data) || empty($data) || array_key_exists('error', $data))
@@ -946,6 +952,69 @@ class GeoService extends Component
 			$client = Craft::createGuzzleClient();
 
 		return $client;
+	}
+
+	/**
+	 * Runs a geocoding request, logging and returning null if it fails, so an
+	 * unavailable or rejected geo service doesn't break the page.
+	 *
+	 * @param callable $request
+	 * @param string   $description
+	 *
+	 * @return array|null
+	 */
+	private static function _request (callable $request, string $description): ?array
+	{
+		try
+		{
+			return $request();
+		}
+		catch (GuzzleException $e)
+		{
+			Craft::warning(
+				$description . ' failed: ' . $e->getMessage(),
+				'simplemap'
+			);
+
+			return null;
+		}
+	}
+
+	private static function _referer (): string
+	{
+		if (!Craft::$app->getRequest()->getIsConsoleRequest())
+			return Craft::$app->urlManager->getHostInfo();
+
+		// Console requests (queue jobs, imports) have no host, so use the
+		// primary site's URL
+		$url = (string) Craft::getAlias('@web');
+
+		if ($url === '')
+			$url = (string) Craft::$app->getSites()->getPrimarySite()->getBaseUrl();
+
+		return rtrim($url, '/');
+	}
+
+	/**
+	 * Nominatim's usage policy requires requests to identify the application
+	 * with a Referer or User-Agent; generic HTTP library user agents get
+	 * blocked.
+	 *
+	 * @see https://operations.osmfoundation.org/policies/nominatim/
+	 */
+	private static function _nominatimHeaders (): array
+	{
+		$referer = static::_referer();
+		$userAgent = 'Craft/' . Craft::$app->getVersion()
+			. ' Maps/' . SimpleMap::getInstance()->getVersion();
+
+		if ($referer === '')
+			return ['user-agent' => $userAgent];
+
+		return [
+			'referer' => $referer,
+			'user-agent' => $userAgent . ' (+' . $referer . ')',
+		];
 	}
 
 	private static function _validateCountryCode (string $code): bool

@@ -3,6 +3,8 @@
 - Carto basemaps now send the Map Token as an API key, as Carto now requires one (Fixes #425)
 - Google address search now supports Places API (New), falling back to the legacy Places API for existing keys (Fixes #411)
 - Fixed location search ordering by `distance` failing with "Unknown column 'distance'" when the query contained another element query, such as a `relatedTo` element query (Fixes #392)
+- Geocoding no longer throws an error when the geo service rejects or fails a request (e.g. a blank address with Nominatim); the failure is logged instead (Fixes #413)
+- Nominatim requests now send a Referer and User-Agent identifying the site, as its usage policy requires (via @bplubell)
 
 ## 5.0.5 - 2026-12-17 [CRITICAL]
 ### Security

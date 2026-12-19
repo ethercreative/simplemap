@@ -112,7 +112,7 @@ class StaticMap
 
 		/** @var Settings $settings */
 		$settings = SimpleMap::getInstance()->getSettings();
-		$tiles = MapTiles::getTiles($settings->mapTiles, $scale);
+		$tiles = MapTiles::getTiles($settings->mapTiles, $scale, $settings->getMapToken());
 		$this->tiles = $tiles['url'];
 		$this->tileSize = $tiles['size'];
 		$this->mapTiles = $settings->mapTiles;
@@ -442,7 +442,7 @@ class StaticMap
 	{
 		return self::_join(
 			self::_tileCache(),
-			str_replace(['http://', 'https://'], '', $url)
+			str_replace(['http://', 'https://'], '', strtok($url, '?'))
 		);
 	}
 

@@ -19,8 +19,9 @@ export default class Geo {
 	// Constructor
 	// =========================================================================
 
-	constructor ({ country, geoService: service, geoToken: token, locale }) {
+	constructor ({ country, geoService: service, geoToken: token, locale, nominatimBaseUrl }) {
 		this.country = country ? country.toLowerCase() : null;
+		this.nominatimBaseUrl = (nominatimBaseUrl || 'https://nominatim.openstreetmap.org').replace(/\/+$/, '');
 		this.service = service;
 		this.token = token;
 		this.locale = locale;
@@ -36,14 +37,43 @@ export default class Geo {
 	// =========================================================================
 
 	initGoogle () {
+		const { places } = window.google.maps;
+
 		this.google = {
-			service: new window.google.maps.places.AutocompleteService(),
-			session: new window.google.maps.places.AutocompleteSessionToken(),
+			// Prefer Places API (New) when the loaded Maps JS supports it. If
+			// the key only has the legacy Places API enabled, the first
+			// request will fail and we'll fall back to legacy (see
+			// searchGoogle).
+			useNew: !!(places.AutocompleteSuggestion && places.Place)
+				&& !Geo.googleLegacyRemembered(),
+			predictions: {},
+			service: places.AutocompleteService
+				? new places.AutocompleteService()
+				: null,
+			session: new places.AutocompleteSessionToken(),
 			geocoder: new window.google.maps.Geocoder(),
-			places: new window.google.maps.places.PlacesService(
-				document.createElement('div')
-			),
+			places: places.PlacesService
+				? new places.PlacesService(document.createElement('div'))
+				: null,
 		};
+	}
+
+	static GOOGLE_LEGACY_KEY = 'simplemap.googlePlacesLegacy';
+
+	static googleLegacyRemembered () {
+		try {
+			return window.sessionStorage.getItem(Geo.GOOGLE_LEGACY_KEY) === '1';
+		} catch (e) {
+			return false;
+		}
+	}
+
+	static rememberGoogleLegacy () {
+		try {
+			window.sessionStorage.setItem(Geo.GOOGLE_LEGACY_KEY, '1');
+		} catch (e) {
+			// Storage unavailable, we'll just retry next page load
+		}
 	}
 
 	initApple (token) {
@@ -117,7 +147,7 @@ export default class Geo {
 		}).toString();
 
 		const data = await fetch(
-			'https://nominatim.openstreetmap.org/search?' + params
+			this.nominatimBaseUrl + '/search?' + params
 		).then(res => res.json());
 
 		return data.map(result => ({
@@ -168,7 +198,62 @@ export default class Geo {
 	 * @param {string} query
 	 * @returns {Promise<*>}
 	 */
-	searchGoogle (query) {
+	async searchGoogle (query) {
+		if (this.google.useNew) {
+			try {
+				return await this.searchGoogleNew(query);
+			} catch (e) {
+				// eslint-disable-next-line no-console
+				console.warn(
+					'[Maps] Google Places API (New) request failed, falling back to the legacy Places API.',
+					e
+				);
+				this.google.useNew = false;
+				Geo.rememberGoogleLegacy();
+			}
+		}
+
+		return this.searchGoogleLegacy(query);
+	}
+
+	/**
+	 * Search using Google Places API (New)
+	 *
+	 * @param {string} query
+	 * @returns {Promise<*>}
+	 */
+	async searchGoogleNew (query) {
+		const request = {
+			input: query,
+			sessionToken: this.google.session,
+		};
+
+		if (this.country)
+			request.includedRegionCodes = [this.country.toUpperCase()];
+
+		const { suggestions } = await window.google.maps.places
+			.AutocompleteSuggestion.fetchAutocompleteSuggestions(request);
+
+		return (suggestions || [])
+			.filter(s => s.placePrediction)
+			.map(({ placePrediction }) => {
+				this.google.predictions[placePrediction.placeId] = placePrediction;
+
+				return {
+					__placeId: placePrediction.placeId,
+					address: placePrediction.text.text,
+					// See Geo::getGooglePlaceDetails() for `lat`, `lng`, and `parts`
+				};
+			});
+	}
+
+	/**
+	 * Search using the legacy Google Places API
+	 *
+	 * @param {string} query
+	 * @returns {Promise<*>}
+	 */
+	searchGoogleLegacy (query) {
 		return new Promise(resolve => {
 			this.google.service.getPlacePredictions({
 				input: query,
@@ -261,7 +346,7 @@ export default class Geo {
 		}).toString();
 
 		const result = await fetch(
-			'https://nominatim.openstreetmap.org/reverse?' + params
+			this.nominatimBaseUrl + '/reverse?' + params
 		).then(res => res.json());
 
 
@@ -415,7 +500,45 @@ export default class Geo {
 	 * @param {Object} item
 	 * @returns {Promise<*>}
 	 */
-	getGooglePlaceDetails (placeId, item) {
+	async getGooglePlaceDetails (placeId, item) {
+		const prediction = this.google.predictions[placeId];
+
+		if (!prediction)
+			return this.getGooglePlaceDetailsLegacy(placeId, item);
+
+		const place = prediction.toPlace();
+		await place.fetchFields({
+			fields: ['location', 'addressComponents'],
+		});
+
+		// The session ends once details are fetched, start a new one
+		this.google.session = new window.google.maps.places.AutocompleteSessionToken();
+		this.google.predictions = {};
+
+		return {
+			...item,
+			address: item.address,
+			lat: place.location.lat(),
+			lng: place.location.lng(),
+			// Normalise to the legacy shape so stored parts are unchanged
+			parts: new PartsLegacy(
+				(place.addressComponents || []).map(c => ({
+					long_name: c.longText,
+					short_name: c.shortText,
+					types: c.types,
+				}))
+			),
+		};
+	}
+
+	/**
+	 * Gets the details about the given place using the legacy Places API
+	 *
+	 * @param {string} placeId
+	 * @param {Object} item
+	 * @returns {Promise<*>}
+	 */
+	getGooglePlaceDetailsLegacy (placeId, item) {
 		return new Promise(resolve => {
 			this.google.places.getDetails({
 				placeId,

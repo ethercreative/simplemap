@@ -1,3 +1,18 @@
+## Unreleased
+### Added
+- Added the `nominatimBaseUrl` setting, to use a self-hosted Nominatim instance or a proxy (via @bplubell)
+
+### Fixed
+- Carto basemaps now send the Map Token as an API key, as Carto now requires one (Fixes #425)
+- Google address search now supports Places API (New), falling back to the legacy Places API for existing keys (Fixes #411)
+- Fixed location search ordering by `distance` failing with "Unknown column 'distance'" when the query contained another element query, such as a `relatedTo` element query (Fixes #392)
+- Geocoding no longer throws an error when the geo service rejects or fails a request (e.g. a blank address with Nominatim); the failure is logged instead (Fixes #413)
+- Nominatim requests now send a Referer and User-Agent identifying the site, as its usage policy requires (via @bplubell)
+- Errors returned by the Google Maps Geocoding API are now logged, and the settings explain that the Geo Token can't have an HTTP referrer restriction (Fixes #420, via @markdrzy)
+- Fixed a `property_exists()` type error when a map's parts were set as an array (Fixes #402, via @ishetnogferre)
+- Fixed map embeds inside a `{% cache %}` tag erroring in production (Fixes #407)
+- The what3words field and grid are now hidden when what3words is disabled or Maps isn't on Pro (Fixes #410)
+
 ## 5.0.5 - 2026-12-17 [CRITICAL]
 ### Security
 - Fixed an SQL injection in location searches when lat/lng were passed from user input

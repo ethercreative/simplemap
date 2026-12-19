@@ -11,11 +11,9 @@ namespace ether\simplemap\fields;
 use Craft;
 use craft\base\Element;
 use craft\base\ElementInterface;
-use craft\base\Event;
 use craft\base\Field;
 use craft\base\PreviewableFieldInterface;
 use craft\elements\db\ElementQuery;
-use craft\elements\db\ElementQueryInterface;
 use craft\errors\InvalidFieldException;
 use craft\events\CancelableEvent;
 use craft\helpers\Json;
@@ -34,6 +32,7 @@ use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
 use Twig\Markup;
+use WeakMap;
 use yii\base\InvalidConfigException;
 use yii\db\ExpressionInterface;
 use yii\db\Schema;
@@ -159,21 +158,24 @@ class MapField extends Field implements PreviewableFieldInterface
 	 */
 	public string $boundary = '""';
 
-	private static $searchParams = null;
+	/**
+	 * Element queries currently being prepared, innermost last. Used to find
+	 * the query a location search belongs to on Craft < 5.10, where
+	 * `ElementQuery::$activeQuery` isn't available.
+	 *
+	 * @var ElementQuery[]
+	 */
+	private static array $preparingQueries = [];
+
+	/**
+	 * Location search params, keyed by the element query they were set on.
+	 *
+	 * @var WeakMap<ElementQuery, array{field: MapField, value: mixed}>|null
+	 */
+	private static ?WeakMap $searchParams = null;
 
 	// Methods
 	// =========================================================================
-
-	public function init(): void
-	{
-		Event::on(
-			ElementQuery::class,
-			ElementQuery::EVENT_AFTER_PREPARE,
-			[$this, 'afterPrepareElementQuery'],
-		);
-
-		parent::init();
-	}
 
 	// Methods: Static
 	// -------------------------------------------------------------------------
@@ -214,12 +216,65 @@ class MapField extends Field implements PreviewableFieldInterface
 		if (empty($instances) || empty($value))
 			return null;
 
-		self::$searchParams = [
+		// Attach the search to the query being prepared, so it isn't picked up
+		// by another element query that gets prepared first (e.g. a relatedTo
+		// sub-query).
+		$query = property_exists(ElementQuery::class, 'activeQuery')
+			? ElementQuery::$activeQuery
+			: null;
+		$query ??= end(self::$preparingQueries) ?: null;
+
+		if (!$query)
+			return null;
+
+		self::$searchParams ??= new WeakMap();
+		self::$searchParams[$query] = [
 			'field' => $instances[0],
 			'value' => $value,
 		];
 
 		return null;
+	}
+
+	/**
+	 * Tracks the element query being prepared
+	 *
+	 * @param CancelableEvent $event
+	 */
+	public static function beforePrepareElementQuery (CancelableEvent $event): void
+	{
+		self::$preparingQueries[] = $event->sender;
+	}
+
+	/**
+	 * Applies any location search set on the query that was just prepared
+	 *
+	 * @param CancelableEvent $event
+	 *
+	 * @throws Exception
+	 */
+	public static function afterPrepareElementQuery (CancelableEvent $event): void
+	{
+		/** @var ElementQuery $query */
+		$query = $event->sender;
+
+		// Remove this query (and any left behind by cancelled or failed
+		// prepares inside it) from the stack
+		$index = array_search($query, self::$preparingQueries, true);
+		if ($index !== false)
+			array_splice(self::$preparingQueries, $index);
+
+		if (!self::$searchParams || !isset(self::$searchParams[$query]))
+			return;
+
+		$params = self::$searchParams[$query];
+		unset(self::$searchParams[$query]);
+
+		SimpleMap::getInstance()->map->modifyElementsQuery(
+			$query,
+			$params['value'],
+			$params['field'],
+		);
 	}
 
 	// Methods: Instance
@@ -424,23 +479,6 @@ class MapField extends Field implements PreviewableFieldInterface
 		parent::afterElementSave($element, $isNew);
 	}
 
-	public function afterPrepareElementQuery (CancelableEvent $event): void
-	{
-		if (!self::$searchParams) return;
-
-		/** @var ElementQueryInterface $query */
-		$query = $event->sender;
-
-		SimpleMap::getInstance()->map->modifyElementsQuery(
-			$query,
-			self::$searchParams['value'],
-			self::$searchParams['field'],
-		);
-
-		// Clear search params to prevent it being applied to unrelated queries.
-		self::$searchParams = null;
-	}
-
 	// Helpers
 	// =========================================================================
 
@@ -516,14 +554,17 @@ class MapField extends Field implements PreviewableFieldInterface
 				),
 
 				'geoService' => $settings->geoService,
+				'nominatimBaseUrl' => $settings->getNominatimBaseUrl(),
 				'geoToken'   => GeoService::getToken(
 					$settings->getGeoToken(),
 					$settings->geoService
 				),
 
+				// Only show what3words when it's enabled (and on Pro), even if
+				// the field was set to show it before it was turned off
 				'w3wEnabled'   => $settings->isW3WEnabled(),
-				'showW3WGrid'  => (bool) $this->showW3WGrid,
-				'showW3WField' => (bool) $this->showW3WField,
+				'showW3WGrid'  => $settings->isW3WEnabled() && $this->showW3WGrid,
+				'showW3WField' => $settings->isW3WEnabled() && $this->showW3WField,
 
 				'locale' => Craft::$app->locale->getLanguageID(),
 			],

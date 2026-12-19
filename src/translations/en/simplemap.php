@@ -193,8 +193,10 @@ return [
 	// -------------------------------------------------------------------------
 
 	'Getting API Keys' => 'Getting API Keys',
-	'You will need to enable the **Maps JavaScript API** and **Places API** for if using Google for the map tiles, and the **Places API** and **Geocoding API** if you are using it for the Geo service.' =>
-		'You will need to enable the **Maps JavaScript API** and **Places API** for if using Google for the map tiles, and the **Places API** and **Geocoding API** if you are using it for the Geo service.',
+	'Carto basemaps (Voyager, Positron, Dark Matter) require a free API key. Without one, tiles will show a watermark.' =>
+		'Carto basemaps (Voyager, Positron, Dark Matter) require a free API key. Without one, tiles will show a watermark.',
+	'You will need to enable the **Maps JavaScript API** if using Google for the map tiles, and the **Maps JavaScript API**, **Places API (New)** and **Geocoding API** if you are using it for the Geo service. Keys with the legacy **Places API** enabled will continue to work. The Geo Token is also used for server-side geocoding, so it cannot have an HTTP referrer (website) restriction: restrict it to these APIs instead.' =>
+		'You will need to enable the **Maps JavaScript API** if using Google for the map tiles, and the **Maps JavaScript API**, **Places API (New)** and **Geocoding API** if you are using it for the Geo service. Keys with the legacy **Places API** enabled will continue to work. The Geo Token is also used for server-side geocoding, so it cannot have an HTTP referrer (website) restriction: restrict it to these APIs instead.',
 	'You can use the same key for both map tiles and geo service, no configuration needed!' =>
 		'You can use the same key for both map tiles and geo service, no configuration needed!',
 	'We currently only support Apple MapKit for map tiles only.' =>

@@ -64,6 +64,8 @@ class Map extends BaseLocation
 
 	public function __get ($name)
 	{
+		$this->_normalizeParts();
+
 		$isPart = property_exists($this->parts, $name) || $name === 'streetAddress';
 
 		if (in_array($name, PartsLegacy::$legacyKeys) && !$isPart)
@@ -76,6 +78,8 @@ class Map extends BaseLocation
 
 	public function canGetProperty ($name, $checkVars = true, $checkBehaviors = true): bool
 	{
+		$this->_normalizeParts();
+
 		try
 		{
 			if (
@@ -194,6 +198,19 @@ class Map extends BaseLocation
 			],
 			'zoom'   => $this->zoom,
 		]);
+	}
+
+	// Helpers
+	// =========================================================================
+
+	/**
+	 * Parts can be assigned after construction (e.g. by Feed Me), so make sure
+	 * they're a parts model before reading from them.
+	 */
+	private function _normalizeParts (): void
+	{
+		if (!is_object($this->parts))
+			$this->parts = static::normalizeParts($this->parts);
 	}
 
 }

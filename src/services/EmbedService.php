@@ -506,7 +506,7 @@ JS;
 			case MapTiles::CartoPositron:
 			case MapTiles::CartoDarkMatter:
 				$style = explode('.', $settings->mapTiles)[1];
-				$tiles = 'https://{s}.basemaps.cartocdn.com/' . $style . '/{z}/{x}/{y}##SCALE##';
+				$tiles = 'https://{s}.basemaps.cartocdn.com/' . $style . '/{z}/{x}/{y}##SCALE##' . MapTiles::cartoKeyQuery($settings->getMapToken());
 				$attr  = '&copy; <a href="http://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>, &copy; <a href="https://carto.com/attribution" target="_blank" rel="noreferrer">CARTO</a>';
 		}
 
@@ -613,12 +613,13 @@ JS;
 			);
 		}
 
-		$view->registerScript(
-			'',
-			View::POS_END,
+		// Register as a JS file (not an empty inline script with a src), so
+		// Craft can replay it when the embed is inside a {% cache %} tag.
+		$view->registerJsFile(
+			$url,
 			array_merge(
-				['src' => $url],
-				$options
+				$options,
+				['position' => View::POS_END]
 			),
 			md5($url)
 		);

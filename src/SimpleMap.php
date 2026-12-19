@@ -11,6 +11,7 @@ namespace ether\simplemap;
 use Craft;
 use craft\base\Model;
 use craft\base\Plugin;
+use craft\elements\db\ElementQuery;
 use craft\events\RegisterComponentTypesEvent;
 use craft\events\RegisterGqlTypesEvent;
 use craft\events\RegisterUrlRulesEvent;
@@ -108,6 +109,18 @@ class SimpleMap extends Plugin
 			CraftVariable::class,
 			CraftVariable::EVENT_INIT,
 			[$this, 'onRegisterVariable']
+		);
+
+		Event::on(
+			ElementQuery::class,
+			ElementQuery::EVENT_BEFORE_PREPARE,
+			[MapField::class, 'beforePrepareElementQuery']
+		);
+
+		Event::on(
+			ElementQuery::class,
+			ElementQuery::EVENT_AFTER_PREPARE,
+			[MapField::class, 'afterPrepareElementQuery']
 		);
 
 		if (class_exists(Gql::class))

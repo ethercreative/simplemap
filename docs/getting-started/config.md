@@ -20,13 +20,25 @@ No token required
 ##### Wikimedia
 No token required
 
-##### Carto
-No token required
+##### [Carto](https://carto.com/basemaps/apikey/)
+Carto basemaps (Voyager, Positron, Dark Matter) require an API key. Without one,
+tiles will show an "API key required" watermark. Add your key as the Map Token.
 
 ##### [Google](https://cloud.google.com/maps-platform/#get-started)
-You will need to enable the **Maps JavaScript API** and **Places API** for if
-using Google for the map tiles, and the **Places API** and **Geocoding API** if
-you are using it for the Geo service.
+You will need to enable the **Maps JavaScript API** if using Google for the map
+tiles, and the **Maps JavaScript API**, **Places API (New)** and **Geocoding
+API** if you are using it for the Geo service.
+
+Existing keys that only have the legacy **Places API** enabled will continue to
+work: Maps tries Places API (New) first and falls back to the legacy API if the
+key doesn't have access to it.
+
+The Geo Token is used both in the browser (for the address search) and on the
+server (for location queries and filling in missing map data). Server-side
+requests don't send a referrer, so the Geo Token **can't** have an HTTP referrer
+(website) application restriction, or geocoding will fail. Use API restrictions
+to limit the key to the APIs above instead. Any errors returned by Google are
+logged.
 
 ##### [Mapbox](https://docs.mapbox.com/help/how-mapbox-works/access-tokens/)
 You can use the same key for both map tiles and geo service, no configuration
@@ -181,6 +193,14 @@ _Default: `false`_
 
 Will disable the automatic population of missing field data. This can be useful 
 in preventing API spam when importing lots of map data.
+
+#### `nominatimBaseUrl`
+_Default: `'https://nominatim.openstreetmap.org'`_
+
+The base URL for the Nominatim geo service, used for both the address search in
+the control panel and server-side geocoding. Override it to use a self-hosted
+Nominatim instance or a proxy (e.g. for rate limiting). Supports environment
+variables.
 
 #### `geoLocationService`
 _Default: `GeoLocationService::None`_

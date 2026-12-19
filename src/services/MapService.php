@@ -278,10 +278,10 @@ class MapService extends Component
 			if ($loc)
 			{
 				$map->address = $loc['address'];
-				$map->parts   = array_merge(
+				$map->parts   = Map::normalizeParts(array_merge(
 					array_filter((array) $loc['parts']),
 					array_filter((array) $map->parts)
-				);
+				));
 			}
 		}
 

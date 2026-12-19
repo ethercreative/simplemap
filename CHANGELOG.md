@@ -1,4 +1,4 @@
-## Unreleased
+## 5.1.0 - 2026-12-19
 ### Added
 - Added the `nominatimBaseUrl` setting, to use a self-hosted Nominatim instance or a proxy (via @bplubell)
 

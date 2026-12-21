@@ -1,3 +1,8 @@
+## Unreleased
+### Fixed
+- Fixed errors when a page has more than one map embed: the Google Maps API is now loaded once and shared by every map, and each map library is only initialised once (Fixes #408)
+- Fixed embeds without an `id` failing with a JavaScript syntax error when their generated ID started with a number
+
 ## 5.1.0 - 2026-12-19
 ### Added
 - Added the `nominatimBaseUrl` setting, to use a self-hosted Nominatim instance or a proxy (via @bplubell)

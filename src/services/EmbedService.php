@@ -104,8 +104,7 @@ class EmbedService extends Component
 	private function _embedGoogle (EmbedOptions $options, Settings $settings): string
 	{
 		$view = Craft::$app->getView();
-		$callbackName = 'init_' . $options->id;
-		$loadedCallbackName =  $options->id . '_loaded';
+		$loadedCallbackName = $options->id . '_loaded';
 
 		$mapTypeId = match ($settings->mapTiles)
 		{
@@ -142,16 +141,28 @@ class EmbedService extends Component
 			self::JSON_OPTS
 		);
 
+		// Every map on the page shares one callback, so the script URL (and
+		// tag) is the same for all of them and the API is only loaded once.
 		$params = http_build_query([
 			'key' => $settings->getMapToken(),
-			'callback' => $callbackName,
+			'callback' => 'simplemapGoogleInit',
 			'language' => Craft::$app->getSites()->getCurrentSite()->language,
 		]);
 
-		$js = <<<JS
-let {$options->id};
+		// Runs the maps queued before the API loaded, then runs any map
+		// queued afterwards straight away
+		$initJs = <<<JS
+window.simplemapGoogleInit = function () {
+	var queue = window.simplemapGoogleQueue || [];
+	window.simplemapGoogleQueue = { push: function (init) { init(); } };
+	queue.forEach(function (init) { init(); });
+};
+JS;
 
-function {$callbackName} () {
+		$js = <<<JS
+var {$options->id};
+
+(window.simplemapGoogleQueue = window.simplemapGoogleQueue || []).push(function () {
 	{$options->id} = new google.maps.Map(document.getElementById('{$options->id}'), $formattedOptions);
 
 	{$options->id}._markers = [];
@@ -159,15 +170,17 @@ function {$callbackName} () {
 		marker.map = {$options->id};
 		{$options->id}._markers.push(new google.maps.Marker(marker));
 	});
-}
+
+	typeof {$loadedCallbackName} != 'undefined' && {$loadedCallbackName}();
+});
 JS;
 
-
+		$view->registerScript($initJs, View::POS_END, [], 'simplemap-google-init');
 		$view->registerScript($js, View::POS_END);
 
 		$this->_js(
 			'https://maps.googleapis.com/maps/api/js?' . $params,
-			['async' => '', 'defer' => '', 'onload' => "typeof {$loadedCallbackName} != 'undefined' && {$loadedCallbackName}()"]
+			['async' => '', 'defer' => '']
 		);
 
 		$css = $this->_getCss($options);
@@ -271,7 +284,7 @@ JS;
 		$css = $this->_getCss($options);
 
 		$this->_js('https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js');
-		$view->registerJs($initJs, View::POS_END);
+		$view->registerJs($initJs, View::POS_END, 'simplemap-mapkit-init');
 		$view->registerJs($js, View::POS_END);
 		$css && $view->registerCss($css);
 
@@ -356,7 +369,7 @@ JS;
 
 		$this->_js('https://api.tiles.mapbox.com/mapbox-gl-js/v1.3.1/mapbox-gl.js');
 		$view->registerCssFile('https://api.tiles.mapbox.com/mapbox-gl-js/v1.3.1/mapbox-gl.css');
-		$view->registerJs($initJs, View::POS_END);
+		$view->registerJs($initJs, View::POS_END, 'simplemap-mapbox-init');
 		$view->registerJs($js, View::POS_END);
 		$css && $view->registerCss($css);
 
@@ -472,7 +485,7 @@ JS;
 		$this->_js('https://js.api.here.com/v3/3.1/mapsjs-ui.js');
 		$this->_js('https://js.api.here.com/v3/3.1/mapsjs-mapevents.js');
 		$view->registerCssFile('https://js.api.here.com/v3/3.1/mapsjs-ui.css');
-		$view->registerJs($initJs, View::POS_END);
+		$view->registerJs($initJs, View::POS_END, 'simplemap-here-init');
 		$view->registerJs($js, View::POS_END);
 		$css && $view->registerCss($css);
 
@@ -577,7 +590,7 @@ JS;
 				'crossorigin' => '',
 			]
 		);
-		$view->registerJs($initJs, View::POS_END);
+		$view->registerJs($initJs, View::POS_END, 'simplemap-leaflet-init');
 		$view->registerJs($js, View::POS_END);
 		$css && $view->registerCss($css);
 
@@ -609,7 +622,8 @@ JS;
 					'href'        => $url,
 					'as'          => 'script',
 					'crossorigin' => $crossOrigin,
-				]
+				],
+				'pre' . $pre . '-' . md5($url)
 			);
 		}
 

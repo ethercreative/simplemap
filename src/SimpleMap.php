@@ -9,6 +9,7 @@
 namespace ether\simplemap;
 
 use Craft;
+use craft\base\Element;
 use craft\base\Model;
 use craft\base\Plugin;
 use craft\elements\db\ElementQuery;
@@ -109,6 +110,14 @@ class SimpleMap extends Plugin
 			CraftVariable::class,
 			CraftVariable::EVENT_INIT,
 			[$this, 'onRegisterVariable']
+		);
+
+		Event::on(
+			Element::class,
+			Element::EVENT_BEFORE_VALIDATE,
+			function (\yii\base\ModelEvent $event) {
+				$this->map->populateDirtyMaps($event->sender);
+			}
 		);
 
 		Event::on(

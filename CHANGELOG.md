@@ -4,6 +4,11 @@
 - Added `name` (the location's name, e.g. a business) and `address2` (e.g. a suite or unit) address parts, with their own inputs in the field. Choosing a named place from the search fills in its name with Nominatim and Google, and Google's unit number now goes in `address2` instead of the number (#212)
 
 ### Fixed
+- Missing map data (address, coordinates or what3words) is now looked up when an entry is saved, instead of every time the map is displayed, so maps where the lookup finds nothing (e.g. a marker in the sea) no longer send a geocoding request on every page view (Fixes #378, #288)
+- Fixed Map fields being marked as changed whenever their value was read, which made Craft re-process them on every save
+- Identical geocoding lookups (e.g. the same location search) are now only sent once per request
+- Fixed errors when a page has more than one map embed: the Google Maps API is now loaded once and shared by every map, and each map library is only initialised once (Fixes #408)
+- Fixed embeds without an `id` failing with a JavaScript syntax error when their generated ID started with a number
 - Fixed the city, county and state parts being empty when an address was looked up with Mapbox on the server
 
 ## 5.1.0 - 2026-12-19

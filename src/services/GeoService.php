@@ -590,7 +590,7 @@ class GeoService extends Component
 		$settings = SimpleMap::getInstance()->getSettings();
 		$token = static::getToken($settings->getGeoToken(), $settings->geoService);
 
-		return static::_request(fn () => match ($settings->geoService)
+		return static::_remember('latLng|' . $settings->geoService . '|' . $country . '|' . $address, fn () => static::_request(fn () => match ($settings->geoService)
 		{
 			GeoEnum::Here => static::_latLngFromAddress_Here(
 				$token,
@@ -610,7 +610,7 @@ class GeoService extends Component
 			default => throw new Exception(
 				'Unknown geo-coding service: ' . $settings->geoService
 			),
-		}, 'Geocoding "' . $address . '"');
+		}, 'Geocoding "' . $address . '"'));
 	}
 
 	/**
@@ -629,7 +629,7 @@ class GeoService extends Component
 		$token    =
 			static::getToken($settings->getGeoToken(), $settings->geoService);
 
-		return static::_request(fn () => match ($settings->geoService)
+		return static::_remember('address|' . $settings->geoService . '|' . $lat . ',' . $lng, fn () => static::_request(fn () => match ($settings->geoService)
 		{
 			GeoEnum::Here => static::_addressFromLatLng_Here(
 				$token,
@@ -649,7 +649,7 @@ class GeoService extends Component
 			default => throw new Exception(
 				'Unknown geo-coding service: ' . $settings->geoService
 			),
-		}, 'Reverse geocoding ' . $lat . ',' . $lng);
+		}, 'Reverse geocoding ' . $lat . ',' . $lng));
 	}
 
 	/**
@@ -956,6 +956,20 @@ class GeoService extends Component
 			$client = Craft::createGuzzleClient();
 
 		return $client;
+	}
+
+	/**
+	 * Returns the result of an earlier identical lookup in this request
+	 * (including one that found nothing), so it isn't sent again
+	 */
+	private static function _remember (string $key, callable $lookup): ?array
+	{
+		static $results = [];
+
+		if (!array_key_exists($key, $results))
+			$results[$key] = $lookup();
+
+		return $results[$key];
 	}
 
 	/**

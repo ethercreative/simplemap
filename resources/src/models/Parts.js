@@ -12,6 +12,8 @@ export default class Parts {
 	county   = '';
 	state    = '';
 	country  = '';
+	countryCode = '';
+	stateCode   = '';
 
 	constructor (parts, service) {
 		switch (service) {
@@ -48,8 +50,27 @@ export default class Parts {
 		p.county   = parts.county || '';
 		p.state    = parts.state || '';
 		p.country  = parts.country || '';
+		p.countryCode = parts.countryCode || '';
+		p.stateCode   = parts.stateCode || '';
 
 		return p;
+	}
+
+	/**
+	 * Reduces Google's address components to type => long name, plus
+	 * type_short => short name (e.g. country_short => GB)
+	 *
+	 * @param {Array} components
+	 * @return {Object}
+	 */
+	static reduceGoogleComponents (components) {
+		return components.reduce((a, part) => {
+			const key = part.types[0];
+			a[key] = part.long_name;
+			a[key + '_short'] = part.short_name || '';
+
+			return a;
+		}, {});
 	}
 
 	// Helpers
@@ -104,6 +125,11 @@ export default class Parts {
 		]);
 
 		this.country = parts.country;
+
+		this.countryCode = this._code(parts.country_code);
+		this.stateCode = this._subdivisionCode(
+			parts['ISO3166-2-lvl4'] || parts['ISO3166-2-lvl3']
+		);
 	}
 
 	/**
@@ -124,14 +150,18 @@ export default class Parts {
 			return;
 		}
 
+		const type = parts.place_type[0];
+
 		parts = parts.context.reduce((a, part) => {
 			const key = part.id.split('.')[0];
 			a[key] = part.text;
+			a[key + '_short'] = part.short_code;
 
 			return a;
 		}, {
 			number: parts.address,
-			[parts.place_type[0]]: parts.text,
+			[type]: parts.text,
+			[type + '_short']: parts.properties && parts.properties.short_code,
 		});
 
 		this.number   = parts.number;
@@ -141,6 +171,9 @@ export default class Parts {
 		this.county   = parts.district;
 		this.state    = parts.region;
 		this.country  = parts.country;
+
+		this.countryCode = this._code(parts.country_short);
+		this.stateCode   = this._subdivisionCode(parts.region_short);
 	}
 
 	/**
@@ -150,14 +183,8 @@ export default class Parts {
 	 * @private
 	 */
 	_google (parts) {
-		if (Array.isArray(parts)) {
-			parts = parts.reduce((a, part) => {
-				const key = part.types[0];
-				a[key]    = part.long_name;
-
-				return a;
-			}, {});
-		}
+		if (Array.isArray(parts))
+			parts = Parts.reduceGoogleComponents(parts);
 
 		this.number = this._join([
 			parts.subpremise,
@@ -185,6 +212,9 @@ export default class Parts {
 		this.county = parts.administrative_area_level_2;
 		this.state = parts.administrative_area_level_1;
 		this.country = parts.country;
+
+		this.countryCode = this._code(parts.country_short);
+		this.stateCode = parts.administrative_area_level_1_short || '';
 	}
 
 	/**
@@ -228,6 +258,33 @@ export default class Parts {
 	 */
 	_join (parts) {
 		return parts.filter(Boolean).join(', ');
+	}
+
+	/**
+	 * Upper-cases a country code
+	 *
+	 * @param {string|undefined} code
+	 * @return {string}
+	 * @private
+	 */
+	_code (code) {
+		return code ? code.toUpperCase() : '';
+	}
+
+	/**
+	 * Returns the subdivision part of an ISO 3166-2 code, e.g. US-WI => WI
+	 *
+	 * @param {string|undefined} code
+	 * @return {string}
+	 * @private
+	 */
+	_subdivisionCode (code) {
+		if (!code)
+			return '';
+
+		code = code.toUpperCase();
+
+		return code.indexOf('-') > -1 ? code.slice(code.indexOf('-') + 1) : code;
 	}
 
 }

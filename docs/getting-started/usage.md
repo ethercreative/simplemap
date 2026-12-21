@@ -60,6 +60,14 @@ The parts contains the, well, parts that make up the address.
 - **`county`** The county of the location
 - **`state`** The state or region of the location
 - **`country`** The locations country
+- **`countryCode`** The ISO 3166-1 alpha-2 code of the country, e.g. `GB`
+- **`stateCode`** The code for the state or region, e.g. `WI` for Wisconsin 
+  (where the geo service has one; Google may return the full name for regions 
+  without a short form)
+
+`countryCode` and `stateCode` are filled in when an address is chosen or looked 
+up with Nominatim, Mapbox or Google. Maps saved before they were added get them 
+the next time their address is chosen.
 
 &nbsp;
 

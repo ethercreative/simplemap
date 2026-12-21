@@ -24,11 +24,17 @@ class Parts extends BaseObject
 	// Properties
 	// =========================================================================
 
+	/** @var string|null The name of the place, e.g. a business or building */
+	public ?string $name = '';
+
 	/** @var string|null */
 	public ?string $number = '';
 
 	/** @var string|null */
 	public ?string $address = '';
+
+	/** @var string|null The second address line, e.g. a suite or unit */
+	public ?string $address2 = '';
 
 	/** @var string|null */
 	public ?string $city = '';
@@ -192,6 +198,13 @@ class Parts extends BaseObject
 		$this->stateCode = static::_subdivisionCode(
 			$parts['ISO3166-2-lvl4'] ?? $parts['ISO3166-2-lvl3'] ?? null
 		);
+
+		// The result's own name, when it's a named place rather than an
+		// address, road or area (whose names are already in the parts)
+		$name = $parts['_name'] ?? '';
+		$this->name = $name && !in_array($name, array_intersect_key($parts, array_flip($keys)), true)
+			? $name
+			: '';
 	}
 
 	/**
@@ -245,11 +258,17 @@ class Parts extends BaseObject
 			if (!array_key_exists($key, $parts))
 				$parts[$key] = '';
 
+		$isStored = array_key_exists('number', $parts);
+
+		$this->name = $parts['name'] ?? '';
+
 		$this->number = $parts['number'] ?? $this->_join([
-			$parts['subpremise'],
 			$parts['premise'],
 			$parts['street_number'],
 		]);
+
+		// Stored parts from before address2 have the subpremise in the number
+		$this->address2 = $parts['address2'] ?? ($isStored ? '' : $parts['subpremise']);
 
 		$this->address = $parts['address'] ?? $this->_join([
 			$parts['route'],
@@ -392,8 +411,10 @@ class Parts extends BaseObject
 	 */
 	private function _fromArray (array $parts)
 	{
+		$this->name     = $parts['name'] ?? '';
 		$this->number   = $parts['number'] ?? '';
 		$this->address  = $parts['address'] ?? '';
+		$this->address2 = $parts['address2'] ?? '';
 		$this->city     = $parts['city'] ?? '';
 		$this->postcode = $parts['postcode'] ?? '';
 		$this->county   = $parts['county'] ?? '';

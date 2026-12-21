@@ -303,7 +303,7 @@
 							const k = keys[i];
 
 							// Filter out guff google properties
-							if (['number', 'address', 'city', 'postcode', 'county', 'state', 'country'].indexOf(k) === -1)
+							if (['name', 'number', 'address', 'address2', 'city', 'postcode', 'county', 'state', 'country'].indexOf(k) === -1)
 								continue;
 
 							parts.push(this.value.parts[k]);

@@ -19,8 +19,10 @@ return [
 	'No address selected' => 'No address selected',
 
 	'Full Address' => 'Full Address',
+	'Location Name' => 'Location Name',
 	'Name / Number' => 'Name / Number',
 	'Street Address' => 'Street Address',
+	'Address Line 2' => 'Address Line 2',
 	'Town / City' => 'Town / City',
 	'Postcode' => 'Postcode',
 	'County' => 'County',

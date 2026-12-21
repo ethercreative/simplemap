@@ -41,6 +41,16 @@ class MapPartsType
 				'type'        => Type::string(),
 				'description' => 'The street address.',
 			],
+			'name'          => [
+				'name'        => 'name',
+				'type'        => Type::string(),
+				'description' => 'The name of the place, e.g. a business or building.',
+			],
+			'address2'      => [
+				'name'        => 'address2',
+				'type'        => Type::string(),
+				'description' => 'The second address line, e.g. a suite or unit.',
+			],
 			'city'          => [
 				'name'        => 'city',
 				'type'        => Type::string(),

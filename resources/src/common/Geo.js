@@ -157,6 +157,7 @@ export default class Geo {
 			parts: new Parts({
 				...result.address,
 				type: result.type,
+				_name: result.name,
 			}, GeoService.Nominatim),
 		}));
 	}
@@ -361,6 +362,7 @@ export default class Geo {
 			parts: new Parts({
 				...result.address,
 				type: result.type,
+				_name: result.name,
 			}, GeoService.Nominatim),
 		};
 	}
@@ -521,12 +523,17 @@ export default class Geo {
 			lat: place.location.lat(),
 			lng: place.location.lng(),
 			// Normalise to the legacy shape so stored parts are unchanged
-			parts: new PartsLegacy(
-				(place.addressComponents || []).map(c => ({
-					long_name: c.longText,
-					short_name: c.shortText,
-					types: c.types,
-				}))
+			parts: this.withPlaceName(
+				new PartsLegacy(
+					(place.addressComponents || []).map(c => ({
+						long_name: c.longText,
+						short_name: c.shortText,
+						types: c.types,
+					}))
+				),
+				// From the prediction, as fetching displayName costs more
+				prediction.mainText && prediction.mainText.text,
+				prediction.types
 			),
 		};
 	}
@@ -545,6 +552,8 @@ export default class Geo {
 				fields: [
 					'geometry',
 					'address_component',
+					'name',
+					'type',
 				],
 			}, place => {
 				resolve({
@@ -552,12 +561,34 @@ export default class Geo {
 					address: item.address,
 					lat: place.geometry.location.lat(),
 					lng: place.geometry.location.lng(),
-					parts: new PartsLegacy(
-						place.address_components
+					parts: this.withPlaceName(
+						new PartsLegacy(place.address_components),
+						place.name,
+						place.types
 					),
 				});
 			});
 		});
+	}
+
+	/**
+	 * Sets the place's name on the parts when it's a business or other named
+	 * place, rather than a street address
+	 *
+	 * @param {PartsLegacy} parts
+	 * @param {string|undefined} name
+	 * @param {string[]|undefined} types
+	 * @return {PartsLegacy}
+	 */
+	withPlaceName (parts, name, types) {
+		const named = (types || []).some(
+			t => t === 'establishment' || t === 'point_of_interest'
+		);
+
+		if (named && name)
+			parts.name = name;
+
+		return parts;
 	}
 
 	/**

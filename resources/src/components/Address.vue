@@ -44,6 +44,13 @@
 
 		<Fragment v-if="!hide">
 			<Input
+				:label="labels.name"
+				:value="value.parts.name"
+				@input="onInput('name', $event)"
+				:class="$style.full"
+			/>
+
+			<Input
 				:label="labels.number"
 				:value="value.parts.number"
 				@input="onInput('number', $event)"
@@ -54,6 +61,13 @@
 				:value="value.parts.address"
 				@input="onInput('address', $event)"
 				:class="$style.right"
+			/>
+
+			<Input
+				:label="labels.address2"
+				:value="value.parts.address2"
+				@input="onInput('address2', $event)"
+				:class="$style.full"
 			/>
 
 			<Input
@@ -128,8 +142,10 @@
 				hoverDelete: false,
 				labels: {
 					fullAddress: t('Full Address'),
+					name: t('Location Name'),
 					number: t('Name / Number'),
 					address: t('Street Address'),
+					address2: t('Address Line 2'),
 					city: t('Town / City'),
 					postcode: t('Postcode'),
 					county: t('County'),

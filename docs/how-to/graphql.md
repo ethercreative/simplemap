@@ -34,8 +34,10 @@ lat/lng you need to pass them to the `coordinate` input.
         zoom
         address
         parts {
+          name
           number
           address
+          address2
           city
           postcode
           county

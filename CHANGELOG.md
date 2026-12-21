@@ -1,7 +1,7 @@
-## Unreleased
+## 5.2.0 - 2026-12-21
 ### Added
 - Added `countryCode` (ISO 3166-1 alpha-2, e.g. `GB`) and `stateCode` (e.g. `WI` for Wisconsin) to a map's address parts, for Nominatim, Mapbox and Google, including in GraphQL (Fixes #389, #162)
-- Added `name` (the location's name, e.g. a business) and `address2` (e.g. a suite or unit) address parts, with their own inputs in the field. Choosing a named place from the search fills in its name with Nominatim and Google, and Google's unit number now goes in `address2` instead of the number (#212)
+- Added `name` (the location's name, e.g. a business) and `address2` (e.g. a suite or unit) address parts, with their own inputs in the field. Choosing a named place from the search fills in its name with Nominatim and Google, and Google's unit number now goes in `address2` instead of the number (Fixes #212)
 
 ### Fixed
 - Missing map data (address, coordinates or what3words) is now looked up when an entry is saved, instead of every time the map is displayed, so maps where the lookup finds nothing (e.g. a marker in the sea) no longer send a geocoding request on every page view (Fixes #378, #288)

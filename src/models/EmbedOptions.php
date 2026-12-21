@@ -35,8 +35,10 @@ class EmbedOptions extends StaticOptions
 	{
 		parent::__construct($config);
 
+		// The ID is also used as the map's JavaScript variable name, so it
+		// must start with a letter
 		if (!$this->id)
-			$this->id = StringHelper::appendUniqueIdentifier('map');
+			$this->id = 'map_' . StringHelper::randomString(16);
 	}
 
 }

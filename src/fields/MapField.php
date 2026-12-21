@@ -334,7 +334,11 @@ class MapField extends Field implements PreviewableFieldInterface
 				'zoom' => $this->zoom,
 			]);
 
-		SimpleMap::getInstance()->map->populateMissingData($map, $this);
+		// Missing data is only looked up when the element is saved (see
+		// MapService::populateDirtyMaps), never when a value is loaded, so
+		// a lookup that finds nothing isn't repeated on every page view
+		if (!$map->zoom)
+			$map->zoom = $this->zoom;
 
 		$map->fieldId = $this->id;
 
@@ -342,9 +346,6 @@ class MapField extends Field implements PreviewableFieldInterface
 		{
 			$map->ownerId     = $element->id;
 			$map->ownerSiteId = $element->siteId;
-
-			$handle = $this->handle;
-			$element->setFieldValue($handle, $map);
 		}
 
 		return $map;
@@ -466,6 +467,9 @@ class MapField extends Field implements PreviewableFieldInterface
 
 	public function beforeElementSave (ElementInterface $element, bool $isNew): bool
 	{
+		// Covers saves that skip validation
+		SimpleMap::getInstance()->map->populateIfDirty($this, $element);
+
 		if (!SimpleMap::getInstance()->map->validateField($this, $element))
 			return false;
 

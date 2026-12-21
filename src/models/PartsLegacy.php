@@ -109,6 +109,7 @@ class PartsLegacy extends Parts
 	public $train_station;
 	public $transit_station;
 
+	public $country_short;
 	public $administrative_area_level_1_short;
 	public $administrative_area_level_2_short;
 	public $administrative_area_level_3_short;
@@ -153,18 +154,7 @@ class PartsLegacy extends Parts
 	public function __construct ($parts = null)
 	{
 		if (!$this->_isAssoc($parts))
-		{
-			$parts = array_reduce(
-				$parts,
-				function ($a, $part) {
-					$key     = $part['types'][0];
-					$a[$key] = $part['long_name'];
-
-					return $a;
-				},
-				[]
-			);
-		}
+			$parts = static::reduceGoogleComponents($parts);
 
 		\Yii::configure($this, $parts);
 

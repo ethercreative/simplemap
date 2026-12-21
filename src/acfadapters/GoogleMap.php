@@ -55,6 +55,8 @@ class GoogleMap extends BaseAcfAdapter
 				'postcode' => $value['post_code'],
 				'state' => $value['state'],
 				'country' => $value['country'],
+				'countryCode' => strtoupper($value['country_short'] ?? ''),
+				'stateCode' => $value['state_short'] ?? '',
 				'administrative_area_level_1' => $value['state'],
 				'locality' => $value['city'],
 				'postal_code' => $value['post_code'],

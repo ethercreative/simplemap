@@ -45,6 +45,7 @@ export default class PartsLegacy extends Parts {
 	train_station = '';
 	transit_station = '';
 
+	country_short = '';
 	administrative_area_level_1_short = '';
 	administrative_area_level_2_short = '';
 	administrative_area_level_3_short = '';
@@ -85,14 +86,8 @@ export default class PartsLegacy extends Parts {
 	constructor (parts = {}) {
 		super(parts, GeoService.GoogleMaps);
 
-		if (Array.isArray(parts)) {
-			parts = parts.reduce((a, part) => {
-				const key = part.types[0];
-				a[key]    = part.long_name;
-
-				return a;
-			}, {});
-		}
+		if (Array.isArray(parts))
+			parts = Parts.reduceGoogleComponents(parts);
 
 		Object.keys(parts).forEach(key => {
 			this[key] = parts[key];

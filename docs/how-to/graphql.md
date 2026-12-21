@@ -41,6 +41,8 @@ lat/lng you need to pass them to the `coordinate` input.
           county
           state
           country
+          countryCode
+          stateCode
         }
       } 
     }

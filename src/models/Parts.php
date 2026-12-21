@@ -45,6 +45,12 @@ class Parts extends BaseObject
 	/** @var string|null */
 	public ?string $country = '';
 
+	/** @var string|null The ISO 3166-1 alpha-2 country code, e.g. GB */
+	public ?string $countryCode = '';
+
+	/** @var string|null The state or region code, e.g. WI for Wisconsin */
+	public ?string $stateCode = '';
+
 	/** @var string|null */
 	public ?string $planet = 'Earth';
 
@@ -181,6 +187,11 @@ class Parts extends BaseObject
 		]);
 
 		$this->country = $parts['country'];
+
+		$this->countryCode = static::_code($parts['country_code'] ?? null);
+		$this->stateCode = static::_subdivisionCode(
+			$parts['ISO3166-2-lvl4'] ?? $parts['ISO3166-2-lvl3'] ?? null
+		);
 	}
 
 	/**
@@ -190,27 +201,34 @@ class Parts extends BaseObject
 	 */
 	private function _mapbox (array $parts)
 	{
+		$type = $parts['place_type'][0] ?? null;
+
 		$parts = array_reduce(
-			$parts['context'],
+			$parts['context'] ?? [],
 			function ($a, $part) {
 				$key     = explode('.', $part['id'])[0];
 				$a[$key] = $part['text'];
+				$a[$key . '_short'] = $part['short_code'] ?? null;
 
 				return $a;
 			},
 			[
-				'number' => @$parts['address'],
-				$parts['place_type'][0] => $parts['text'],
+				'number' => $parts['address'] ?? null,
+				$type => $parts['text'] ?? null,
+				$type . '_short' => $parts['properties']['short_code'] ?? null,
 			]
 		);
 
-		$this->number   = @$parts['number'];
-		$this->address  = @$parts['address'];
-		$this->city     = @$parts['city'];
-		$this->postcode = @$parts['postcode'];
-		$this->county   = @$parts['county'];
-		$this->state    = @$parts['state'];
-		$this->country  = @$parts['country'];
+		$this->number   = $parts['number'] ?? null;
+		$this->address  = $parts['address'] ?? null;
+		$this->city     = $parts['place'] ?? null;
+		$this->postcode = $parts['postcode'] ?? null;
+		$this->county   = $parts['district'] ?? null;
+		$this->state    = $parts['region'] ?? null;
+		$this->country  = $parts['country'] ?? null;
+
+		$this->countryCode = static::_code($parts['country_short'] ?? null);
+		$this->stateCode   = static::_subdivisionCode($parts['region_short'] ?? null);
 	}
 
 	/**
@@ -221,18 +239,7 @@ class Parts extends BaseObject
 	private function _google ($parts)
 	{
 		if (!$this->_isAssoc($parts))
-		{
-			$parts = array_reduce(
-				$parts,
-				function ($a, $part) {
-					$key     = $part['types'][0];
-					$a[$key] = $part['long_name'];
-
-					return $a;
-				},
-				[]
-			);
-		}
+			$parts = static::reduceGoogleComponents($parts);
 
 		foreach (PartsLegacy::$legacyKeys as $key)
 			if (!array_key_exists($key, $parts))
@@ -264,6 +271,9 @@ class Parts extends BaseObject
 		$this->county = $parts['county'] ?? $parts['administrative_area_level_2'];
 		$this->state = $parts['state'] ?? $parts['administrative_area_level_1'];
 		$this->country = $parts['country'];
+
+		$this->countryCode = $parts['countryCode'] ?? static::_code($parts['country_short'] ?? null);
+		$this->stateCode = $parts['stateCode'] ?? ($parts['administrative_area_level_1_short'] ?? '');
 	}
 
 	/**
@@ -320,6 +330,50 @@ class Parts extends BaseObject
 	}
 
 	/**
+	 * Reduces Google's address components to a map of type => long name, plus
+	 * type_short => short name (e.g. country_short => GB)
+	 *
+	 * @param array $components
+	 *
+	 * @return array
+	 */
+	public static function reduceGoogleComponents (array $components): array
+	{
+		return array_reduce(
+			$components,
+			function ($a, $part) {
+				$key = $part['types'][0];
+				$a[$key] = $part['long_name'];
+				$a[$key . '_short'] = $part['short_name'] ?? null;
+
+				return $a;
+			},
+			[]
+		);
+	}
+
+	/**
+	 * Upper-cases a country code
+	 */
+	private static function _code (?string $code): string
+	{
+		return $code ? strtoupper($code) : '';
+	}
+
+	/**
+	 * Returns the subdivision part of an ISO 3166-2 code, e.g. US-WI => WI
+	 */
+	private static function _subdivisionCode (?string $code): string
+	{
+		if (!$code)
+			return '';
+
+		$code = strtoupper($code);
+
+		return str_contains($code, '-') ? substr($code, strpos($code, '-') + 1) : $code;
+	}
+
+	/**
 	 * Filters and joins the given array
 	 *
 	 * @param array $parts
@@ -345,6 +399,9 @@ class Parts extends BaseObject
 		$this->county   = $parts['county'] ?? '';
 		$this->state    = $parts['state'] ?? '';
 		$this->country  = $parts['country'] ?? '';
+
+		$this->countryCode = $parts['countryCode'] ?? '';
+		$this->stateCode   = $parts['stateCode'] ?? '';
 	}
 
 	/**

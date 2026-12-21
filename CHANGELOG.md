@@ -1,3 +1,10 @@
+## Unreleased
+### Added
+- Added `countryCode` (ISO 3166-1 alpha-2, e.g. `GB`) and `stateCode` (e.g. `WI` for Wisconsin) to a map's address parts, for Nominatim, Mapbox and Google, including in GraphQL (Fixes #389, #162)
+
+### Fixed
+- Fixed the city, county and state parts being empty when an address was looked up with Mapbox on the server
+
 ## 5.1.0 - 2026-12-19
 ### Added
 - Added the `nominatimBaseUrl` setting, to use a self-hosted Nominatim instance or a proxy (via @bplubell)

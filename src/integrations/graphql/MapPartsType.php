@@ -66,6 +66,16 @@ class MapPartsType
 				'type'        => Type::string(),
 				'description' => 'The country.',
 			],
+			'countryCode'   => [
+				'name'        => 'countryCode',
+				'type'        => Type::string(),
+				'description' => 'The ISO 3166-1 alpha-2 country code, e.g. GB.',
+			],
+			'stateCode'     => [
+				'name'        => 'stateCode',
+				'type'        => Type::string(),
+				'description' => 'The state or region code, e.g. WI for Wisconsin.',
+			],
 		];
 	}
 

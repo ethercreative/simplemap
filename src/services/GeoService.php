@@ -938,7 +938,7 @@ class GeoService extends Component
 			'parts' => new Parts(
 				array_merge(
 					$data['address'],
-					['type' => $data['type']]
+					['type' => $data['type'], '_name' => $data['name'] ?? null]
 				),
 				GeoEnum::Nominatim
 			),

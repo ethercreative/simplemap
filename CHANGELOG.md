@@ -1,6 +1,7 @@
 ## Unreleased
 ### Added
 - Added `countryCode` (ISO 3166-1 alpha-2, e.g. `GB`) and `stateCode` (e.g. `WI` for Wisconsin) to a map's address parts, for Nominatim, Mapbox and Google, including in GraphQL (Fixes #389, #162)
+- Added `name` (the location's name, e.g. a business) and `address2` (e.g. a suite or unit) address parts, with their own inputs in the field. Choosing a named place from the search fills in its name with Nominatim and Google, and Google's unit number now goes in `address2` instead of the number (#212)
 
 ### Fixed
 - Fixed the city, county and state parts being empty when an address was looked up with Mapbox on the server

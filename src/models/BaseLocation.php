@@ -99,7 +99,7 @@ abstract class BaseLocation extends Model
 		if (!is_array($exclude))
 			$exclude = [$exclude];
 
-		foreach ([['number', 'address'], 'city', 'county', 'state', 'postcode', 'country'] as $part)
+		foreach (['name', ['number', 'address'], 'address2', 'city', 'county', 'state', 'postcode', 'country'] as $part)
 		{
 			if (is_array($part))
 			{

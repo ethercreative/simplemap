@@ -49,12 +49,20 @@ appear when outputting the address. _Defaults to `[]`_.
 The example above is outputting the address as a comma-separated string, 
 excluding the country.
 
+The address is output in this order, skipping empty parts: `name`, `number` 
+and `address` on one line, `address2`, `city`, `county`, `state`, `postcode`, 
+`country`. To leave out the location name, use `address(['name'])`.
+
 ### Parts
 
 The parts contains the, well, parts that make up the address.
 
+- **`name`** The name of the location, e.g. a business or building. Filled in 
+  when a named place is chosen from the search (Nominatim and Google)
 - **`number`** The name or number of the location
 - **`address`** The street address of the location (not the full address)
+- **`address2`** The second address line, e.g. a suite or unit. Filled in with 
+  the unit number when Google returns one
 - **`city`** The city in which the location is situated
 - **`postcode`** The postal or zip code of the location
 - **`county`** The county of the location

@@ -5,8 +5,10 @@ export default class Parts {
 	// Properties
 	// =========================================================================
 
+	name     = '';
 	number   = '';
 	address  = '';
+	address2 = '';
 	city     = '';
 	postcode = '';
 	county   = '';
@@ -43,8 +45,10 @@ export default class Parts {
 	static from (parts) {
 		const p = new Parts();
 
+		p.name     = parts.name || '';
 		p.number   = parts.number || '';
 		p.address  = parts.address || '';
+		p.address2 = parts.address2 || '';
 		p.city     = parts.city || '';
 		p.postcode = parts.postcode || '';
 		p.county   = parts.county || '';
@@ -130,6 +134,17 @@ export default class Parts {
 		this.stateCode = this._subdivisionCode(
 			parts['ISO3166-2-lvl4'] || parts['ISO3166-2-lvl3']
 		);
+
+		// The result's own name, when it's a named place rather than an
+		// address, road or area (whose names are already in the parts)
+		const name = parts._name || '';
+		const others = [
+			'house_number', 'pedestrian', 'footway', 'path', 'road',
+			'neighbourhood', 'suburb', 'village', 'town', 'city_district',
+			'city', 'postcode', 'county', 'state_district', 'state', 'country',
+		].map(k => parts[k]);
+
+		this.name = name && others.indexOf(name) === -1 ? name : '';
 	}
 
 	/**
@@ -187,10 +202,11 @@ export default class Parts {
 			parts = Parts.reduceGoogleComponents(parts);
 
 		this.number = this._join([
-			parts.subpremise,
 			parts.premise,
 			parts.street_number,
 		]);
+
+		this.address2 = parts.subpremise || '';
 
 		this.address = this._join([
 			parts.route,

@@ -38,6 +38,9 @@ class MapService extends Component
 	private $_location;
 	private $_distance;
 
+	/** @var \WeakMap|null Maps whose missing data has already been looked up */
+	private ?\WeakMap $_populated = null;
+
 	// Methods
 	// =========================================================================
 
@@ -237,7 +240,54 @@ class MapService extends Component
 	}
 
 	/**
-	 * Populates any missing location data
+	 * Populates missing data for every Map field on the element that has
+	 * changed, before it's validated (so a required field given only an
+	 * address gets its coordinates first)
+	 *
+	 * @param ElementInterface $element
+	 *
+	 * @throws Exception
+	 */
+	public function populateDirtyMaps (ElementInterface $element): void
+	{
+		$fieldLayout = $element->getFieldLayout();
+
+		if (!$fieldLayout)
+			return;
+
+		foreach ($fieldLayout->getCustomFields() as $field)
+			if ($field instanceof MapField)
+				$this->populateIfDirty($field, $element);
+	}
+
+	/**
+	 * Populates the field's missing data if its value has changed (or the
+	 * element is being resaved)
+	 *
+	 * @param MapField         $field
+	 * @param ElementInterface $element
+	 *
+	 * @throws Exception
+	 */
+	public function populateIfDirty (MapField $field, ElementInterface $element): void
+	{
+		// Revisions and copies propagating to other sites duplicate a value
+		// that has already been populated
+		if ($element->getIsRevision() || $element->propagating)
+			return;
+
+		if (!$element->isFieldDirty($field->handle))
+			return;
+
+		$map = $element->getFieldValue($field->handle);
+
+		if ($map instanceof Map)
+			$this->populateMissingData($map, $field);
+	}
+
+	/**
+	 * Populates any missing location data. Each map is only looked up once
+	 * per request.
 	 *
 	 * @param Map      $map
 	 * @param MapField $field
@@ -255,6 +305,13 @@ class MapService extends Component
 		// Skip the rest if populate missing is disabled
 		if ($settings->disablePopulateMissingFieldData)
 			return;
+
+		$this->_populated ??= new \WeakMap();
+
+		if (isset($this->_populated[$map]))
+			return;
+
+		$this->_populated[$map] = true;
 
 		$postcode = is_array($map->parts)
 			? @$map->parts['postcode']

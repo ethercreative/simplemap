@@ -1,3 +1,9 @@
+## Unreleased
+### Fixed
+- Missing map data (address, coordinates or what3words) is now looked up when an entry is saved, instead of every time the map is displayed, so maps where the lookup finds nothing (e.g. a marker in the sea) no longer send a geocoding request on every page view (Fixes #378, #288)
+- Fixed Map fields being marked as changed whenever their value was read, which made Craft re-process them on every save
+- Identical geocoding lookups (e.g. the same location search) are now only sent once per request
+
 ## 5.1.0 - 2026-12-19
 ### Added
 - Added the `nominatimBaseUrl` setting, to use a self-hosted Nominatim instance or a proxy (via @bplubell)

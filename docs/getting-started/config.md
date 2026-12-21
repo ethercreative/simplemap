@@ -194,6 +194,11 @@ _Default: `false`_
 Will disable the automatic population of missing field data. This can be useful 
 in preventing API spam when importing lots of map data.
 
+When enabled, a map's missing address or coordinates are looked up with the geo 
+service when the entry is saved (including imports and `craft resave`), and 
+stored. They are never looked up when the map is displayed. To fill in data for 
+existing maps that are missing it, resave them, e.g. `php craft resave/entries`.
+
 #### `nominatimBaseUrl`
 _Default: `'https://nominatim.openstreetmap.org'`_
 
